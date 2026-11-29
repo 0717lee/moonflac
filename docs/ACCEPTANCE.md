@@ -1,6 +1,6 @@
 # MoonFLAC acceptance summary
 
-## Current delivery (2026-11-02)
+## Current delivery (2026-11-28)
 
 MoonFLAC implements RFC 9639 decoding, native FLAC encoding, Ogg FLAC muxing, native/Ogg input, streaming APIs, sample seeking, a native CLI and a browser playground. The codec library has no libFLAC/FFmpeg/FFI dependency; libFLAC is an external validation oracle.
 
@@ -11,8 +11,8 @@ MoonFLAC implements RFC 9639 decoding, native FLAC encoding, Ogg FLAC muxing, na
 | CI | three-target check/test/build, examples, CLI contracts, libFLAC PCM comparison, browser build |
 | Ogg output | libFLAC `-t` accepted; 16/24/32-bit, 2/6/8-channel PCM matched byte-for-byte |
 | Browser | JavaScript and wasm-gc artifacts run in a Worker; integer WAV export preserves source precision |
-| Release | `v0.2.1` |
-| Mooncakes | [`0717lee/moonflac@0.2.1`](https://mooncakes.io/docs/0717lee/moonflac) |
+| Release | `v0.2.4` |
+| Mooncakes | [`0717lee/moonflac@0.2.4`](https://mooncakes.io/docs/0717lee/moonflac) |
 
 ## Historical baseline
 

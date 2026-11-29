@@ -54,7 +54,7 @@ flac -t output.oga
 
 - 性能目标“超过 libFLAC”未完成。
 - 有界 Ogg 流式写入器、MP4/Matroska、系统播放器、AudioWorklet 不在范围内。
-- Mooncakes 已发布 `0.2.1`，GitHub Release 同步提供源码归档。
+- Mooncakes 已发布 `0.2.4`，GitHub Release 同步提供源码归档。
 
 ## 验收状态
 
@@ -63,7 +63,7 @@ flac -t output.oga
 - [x] README、安装方式、可运行示例
 - [x] CI 覆盖检查、构建、测试
 - [x] 197/197 测试与 libFLAC 独立验证
-- [x] Mooncakes `0717lee/moonflac@0.2.1`
+- [x] Mooncakes `0717lee/moonflac@0.2.4`
 - [x] Apache-2.0，第三方来源已记录
 
 审核通过后无需再提交表格；后续只需保持开发并同步 GitHub。项目摘要见 [SUBMISSION.md](SUBMISSION.md)。

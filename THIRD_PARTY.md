@@ -14,6 +14,36 @@ MoonFLAC source is licensed under Apache-2.0. The codec algorithms were implemen
 
 Downloaded reference tools and corpus files live under ignored `validation/cache`. Fetching records the source revision and verifies Git blob hashes; generated manifests record source parameters and hashes. Do not redistribute cache contents without preserving the relevant upstream licenses. The Apache license text in `LICENSE` is the standard license text, not a license grant over these third-party datasets.
 
+### RFC 9639 test bytes
+
+The Appendix D.1 test stream and its expected samples are extracted from
+RFC 9639. Copyright (c) 2024 IETF Trust and the persons identified as the
+document authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
 The browser uses local code and system fonts; it has no remote image/audio asset dependency. Embedded picture URIs remain untrusted metadata and are not automatically retrieved.
 
 ## Performance speech fixture
