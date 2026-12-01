@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 — 2026-12-01
+
+### Fixed
+
+- Verify the 249-character destination through a short-path oracle copy and
+  avoid invoking FFmpeg when libFLAC is selected. No runtime behavior change.
+
 ## 0.3.2 — 2026-12-01
 
 ### Fixed

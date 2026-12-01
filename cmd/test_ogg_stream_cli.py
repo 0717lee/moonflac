@@ -210,7 +210,9 @@ def main():
         assert long_target.read_bytes() == sentinel
         assert not list(long_dir.glob("*.moonflac-*"))
         run(cli, "ogg", str(vendor_native), str(long_target))
-        verify_ogg(long_target, raw, 16, 2)
+        long_oracle = work / "long-target.oga"
+        long_oracle.write_bytes(long_target.read_bytes())
+        verify_ogg(long_oracle, raw, 16, 2)
         assert not list(long_dir.glob("*.moonflac-*"))
         checks.append("249-character Windows destination supports atomic replace, failure cleanup and same-path protection")
 
@@ -231,7 +233,7 @@ def main():
             assert long_peak <= short_peak + 8 * 1024 * 1024, measurements
             checks.append("CLI peak working set growth from 5 s to 60 s stays within 8 MiB")
 
-    version = run(ffmpeg, "-version").splitlines()[0].decode(errors="replace")
+    version = "" if flac else run(ffmpeg, "-version").splitlines()[0].decode(errors="replace")
     print(json.dumps({"passed": checks, "oracle": "libFLAC" if flac else version,
                       "libflac_verified": bool(flac), "memory": measurements}, indent=2))
 
