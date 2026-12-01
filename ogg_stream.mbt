@@ -228,7 +228,9 @@ pub fn OggStreamWriter::finish(self : OggStreamWriter) -> Unit raise FlacError {
 
 ///|
 /// Pull one page at a time. Errors are terminal; OggDone remains stable.
-pub fn OggStreamWriter::next(self : OggStreamWriter) -> OggStreamEvent raise FlacError {
+pub fn OggStreamWriter::next(
+  self : OggStreamWriter,
+) -> OggStreamEvent raise FlacError {
   if self.failed is Some(error) {
     raise error
   }
@@ -293,7 +295,8 @@ fn OggStreamWriter::read_event(
         let length = self.packet[1].to_int() * 65536 +
           self.packet[2].to_int() * 256 +
           self.packet[3].to_int()
-        if kind == 127 || (self.blocks.is_empty() && (kind != 0 || length != 34)) {
+        if kind == 127 ||
+          (self.blocks.is_empty() && (kind != 0 || length != 34)) {
           raise Invalid(self.offset, "Ogg FLAC requires STREAMINFO first")
         }
         if self.metadata_bytes.to_int64() + 4L + length.to_int64() >
@@ -381,7 +384,9 @@ fn OggStreamWriter::read_event(
 }
 
 ///|
-fn OggStreamWriter::start_metadata_pages(self : OggStreamWriter) -> Unit raise FlacError {
+fn OggStreamWriter::start_metadata_pages(
+  self : OggStreamWriter,
+) -> Unit raise FlacError {
   let native : Array[Byte] = [102, 76, 97, 67]
   for block in self.blocks {
     for byte in block {
@@ -459,14 +464,8 @@ fn OggStreamWriter::accept_frame(
   }
   if !self.properties_changed &&
     (
-      (
-        info.max_frame_size != 0 &&
-        frame.byte_length > info.max_frame_size
-      ) ||
-      (
-        info.min_frame_size != 0 &&
-        frame.byte_length < info.min_frame_size
-      )
+      (info.max_frame_size != 0 && frame.byte_length > info.max_frame_size) ||
+      (info.min_frame_size != 0 && frame.byte_length < info.min_frame_size)
     ) {
     raise Invalid(frame.byte_offset, "frame size outside STREAMINFO range")
   }
@@ -474,11 +473,10 @@ fn OggStreamWriter::accept_frame(
     raise Invalid(frame.byte_offset, "short block before final frame")
   }
   match self.strategy {
-    Some(strategy) => {
+    Some(strategy) =>
       if strategy != frame.variable_block {
         raise Invalid(frame.byte_offset, "blocking strategy changed")
       }
-    }
     None => {
       self.strategy = Some(frame.variable_block)
       self.first_block = frame.block_size
@@ -510,7 +508,9 @@ fn OggStreamWriter::accept_frame(
 }
 
 ///|
-fn OggStreamWriter::finish_audio(self : OggStreamWriter) -> Unit raise FlacError {
+fn OggStreamWriter::finish_audio(
+  self : OggStreamWriter,
+) -> Unit raise FlacError {
   if self.frames == 0L || self.held is None {
     raise Invalid(self.offset, "native FLAC contains no audio frames")
   }

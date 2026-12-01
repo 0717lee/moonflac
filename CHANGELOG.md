@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-01
+
+### Fixed
+
+- Align the new Ogg streaming sources with the pinned MoonBit formatter so
+  remote CI passes. No public API or runtime behavior change from 0.3.0.
+
 ## 0.3.0 — 2026-12-01
 
 ### Added

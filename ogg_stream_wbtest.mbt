@@ -9,11 +9,10 @@ fn oggstream_collect(
   let mut finished = false
   while true {
     match writer.next() {
-      OggPage(page) => {
+      OggPage(page) =>
         for byte in page {
           out.push(byte)
         }
-      }
       OggNeedInput => {
         if finished {
           fail("Ogg writer requested input after finish")
@@ -48,10 +47,9 @@ fn oggstream_collect(
 
 ///|
 test "Ogg stream writer continues a large audio frame across pages" {
-  let samples : Array[Int32] = Array::makei(
-    2048 * 8,
-    i => i * 131069 + (i / 8) % 2,
-  )
+  let samples : Array[Int32] = Array::makei(2048 * 8, i => {
+    i * 131069 + i / 8 % 2
+  })
   let config = EncoderConfig::new(
     { sample_rate: 48000, channels: 8, bits_per_sample: 32, },
     block_size=2048,
@@ -124,14 +122,12 @@ test "Ogg stream writer retained memory is bounded as duration grows" {
     block_size=256,
     effort=0,
   )
-  let short_samples : Array[Int32] = Array::makei(
-    1000 * 2,
-    i => i * 37 % 2001 - 1000,
-  )
-  let long_samples : Array[Int32] = Array::makei(
-    20000 * 2,
-    i => i * 37 % 2001 - 1000,
-  )
+  let short_samples : Array[Int32] = Array::makei(1000 * 2, i => {
+    i * 37 % 2001 - 1000
+  })
+  let long_samples : Array[Int32] = Array::makei(20000 * 2, i => {
+    i * 37 % 2001 - 1000
+  })
   let short_native = encode_pcm(short_samples, config)
   let long_native = encode_pcm(long_samples, config)
   let (_, short_peak, short_output_peak) = oggstream_collect(short_native, 4096)

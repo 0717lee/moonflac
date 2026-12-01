@@ -278,17 +278,11 @@ extern "C" fn open_output(path : Bytes, length : Int32) -> Int32 = "moonflac_ope
 
 ///|
 #borrow(path)
-extern "C" fn open_staged_output(
-  path : Bytes,
-  length : Int32,
-) -> Int32 = "moonflac_open_staged_output"
+extern "C" fn open_staged_output(path : Bytes, length : Int32) -> Int32 = "moonflac_open_staged_output"
 
 ///|
 #borrow(path)
-extern "C" fn commit_output(
-  path : Bytes,
-  length : Int32,
-) -> Int32 = "moonflac_commit_output"
+extern "C" fn commit_output(path : Bytes, length : Int32) -> Int32 = "moonflac_commit_output"
 
 ///|
 #borrow(bytes)
