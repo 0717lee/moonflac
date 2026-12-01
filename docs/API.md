@@ -2,7 +2,7 @@
 
 Import `0717lee/moonflac` as `@flac` in `moon.pkg`. The library is platform independent; decoding consumes `Bytes` and produces integer PCM, while encoding consumes integer PCM and produces native FLAC `Bytes`. See `examples/stream` for an executable example on all three targets.
 
-`Decoder`, `RawDecoder`, `OggDemux`, `Encoder` and `PcmInput` are opaque state types. Construct and drive them through public methods; mutable parser internals are not part of the exported API.
+`Decoder`, `RawDecoder`, `OggDemux`, `OggStreamWriter`, `Encoder` and `PcmInput` are opaque state types. Construct and drive them through public methods; mutable parser internals are not part of the exported API.
 
 ## Whole input
 
@@ -97,7 +97,17 @@ let flac_bytes = @flac.encode_pcm([0, 0, 100, -100], config)
 
 `ogg_from_flac(native, serial?=0x4d464c43, vendor?="MoonFLAC")` converts one complete native FLAC `Bytes` into one Ogg FLAC logical stream. It validates the native stream through `build_index` before repackaging, preserves STREAMINFO and all metadata packets, and synthesizes an empty Vorbis-comment packet only when the native stream has no metadata packets; `vendor` applies only to that synthesized packet. The output starts with the 51-byte Ogg FLAC mapping packet on a BOS page, uses CRC-checked pages with correct continuation flags, and ends with an EOS page. A packet larger than one page is split into full-lacing pages and a terminating page.
 
-`encode_ogg_pcm(samples, config, serial?=..., vendor?=...)` is the whole-buffer convenience path: it calls `encode_pcm` and then `ogg_from_flac`. It retains the native and Ogg buffers and is subject to the same whole-buffer size limits; use the native streaming encoder when input or output cannot be held in memory. The native stream's final STREAMINFO counters/MD5 are preserved. `ogg_from_flac` accepts one native stream, not an Ogg chain or a raw framed stream.
+`encode_ogg_pcm(samples, config, serial?=..., vendor?=...)` is the whole-buffer convenience path: it calls `encode_pcm` and then `ogg_from_flac`. It retains the native and Ogg buffers and is subject to the same whole-buffer size limits; use `Encoder` together with `OggStreamWriter` when PCM input or Ogg output cannot be held in memory. The native stream's final STREAMINFO counters/MD5 are preserved. `ogg_from_flac` accepts one native stream, not an Ogg chain or a raw framed stream.
+
+### Incremental Ogg FLAC output
+
+`OggStreamWriter::new(serial?=0x4d464c43, vendor?="MoonFLAC", max_buffer_bytes?=33554432)` converts native FLAC bytes into owned Ogg pages without retaining the complete input or output. `push(bytes) -> Int raise FlacError` copies and returns an accepted prefix; drain `next()` before retrying the remainder. Events are `OggPage(Bytes)`, `OggNeedInput` and stable `OggDone`. Write each page promptly instead of collecting it.
+
+Pages emitted before `OggDone` are provisional because a later CRC, sample-count or MD5 failure can still occur; publish the destination only after `OggDone`. The native CLI follows this contract with a sibling temporary file and atomic replacement, leaving an existing destination unchanged on failure.
+
+At native EOF call `finish()`, then continue draining until `OggDone`. Repeated successful `finish` is harmless. `push` after finish is rejected without revoking an already completed result. Parse, CRC, metadata, numbering and STREAMINFO failures are terminal and are repeated by later calls. One audio frame is retained as lookahead so the final frame can carry EOS; this also supports native encoder output whose STREAMINFO totals and MD5 are still unknown. Such output decodes with `Md5Unavailable` unless the source header contains a matching digest.
+
+`max_buffer_bytes` bounds aggregate native metadata and each native audio packet. `buffered_bytes()` and `peak_buffered_bytes()` count retained native metadata, partial packet and held frame; `output_buffered_bytes()` and `peak_output_buffered_bytes()` count queued Ogg pages. These counters exclude caller-owned input/output, decoded-frame scratch, temporary parsing allocations and total process RSS. The writer validates metadata structure, frame CRCs, blocking/numbering rules, STREAMINFO sample totals and available MD5 before emitting EOS.
 
 ### Incremental encoder and finalization
 
@@ -172,4 +182,4 @@ A supplied SEEKTABLE is not regenerated for a different encoding. Each non-place
 
 Use `push(bytes)`, `next()`, and `finish()` with the same accepted-prefix discipline as decoding. `PcmFormatReady(PcmFormat, UInt?)` announces format and optional layout; `PcmSamples(Array[Int])` returns owned interleaved complete channel groups; `PcmNeedInput` requests more bytes; `PcmInputDone` confirms end. `finish` declares EOF and `next` detects truncated containers or incomplete PCM. Staging capacity is 64 KiB; pushing while full raises `Limit`, so drain first and retry the unaccepted suffix. `buffered_bytes()` measures staging only. Rate zero is representable in raw format, while the encoder requires explicit non-audio permission.
 
-The native CLI connects this reader to `Encoder`, writes emitted chunks incrementally, and rewrites the finalized header. See the READMEs for its exact switches. These library encoding interfaces run on native, JS and wasm-gc; no Ogg encoder or browser editing interface is provided.
+The native CLI connects this reader to `Encoder`, writes emitted chunks incrementally, and rewrites the finalized header. See the READMEs for its exact switches. These library encoding interfaces, including `OggStreamWriter`, run on native, JS and wasm-gc; no browser editing interface is provided.

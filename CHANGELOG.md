@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01
+
+### Added
+
+- `OggStreamWriter` bounded native-FLAC-to-Ogg API with prefix backpressure,
+  owned page events, sticky errors, idempotent finish and retained-byte counters.
+- Incremental `moonflac ogg`: 64 KiB native input chunks and immediate page
+  writes, including multi-page metadata and audio packets.
+- Nine Ogg streaming/pagination tests and an executable CLI contract covering
+  16/24/32-bit 2/6/8-channel PCM, independent metadata-payload comparison,
+  error exits and bounded process-memory growth.
+
+### Fixed
+
+- Ogg continuation pages no longer add a zero lacing terminator to a full
+  65,025-byte chunk.
+- Multi-page metadata packets use zero granule positions on continuation pages;
+  audio continuation pages retain the unknown granule marker.
+- Exact metadata-budget exhaustion now raises a sticky `Limit` instead of
+  requesting input that cannot fit.
+- `moonflac ogg` writes to a sibling temporary file and atomically replaces the
+  destination only after full validation. Late MD5/truncation failures preserve
+  an existing output and remove the temporary file.
+- Windows Ogg staging and replacement use extended-length paths, including UNC
+  destinations, so legal long target paths remain valid after the temporary
+  suffix is appended.
+
+### Validation
+
+- Native, JavaScript and wasm-gc: `moon check --deny-warn` clean and 206/206
+  tests passed on each target.
+- The new CLI contract passed with FFmpeg 9.0.1 as the independent decoder;
+  libFLAC was not available in this environment and is not claimed.
+- CLI peak working set was 8,085,504 bytes for a 5-second input and 8,196,096
+  bytes for a 60-second input; growth stayed below the 8 MiB contract limit.
+
 ## 0.2.4 — 2026-11-28
 
 ### Changed

@@ -1,6 +1,6 @@
 name = "0717lee/moonflac"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 

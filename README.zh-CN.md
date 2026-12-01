@@ -17,7 +17,7 @@ MoonFLAC 是面向 native、JavaScript 和 WebAssembly GC 的纯 MoonBit FLAC �
 | 容器 | 原生/Ogg FLAC 解码（含串接）；原生帧封装为 Ogg FLAC |
 | 访问 | 整文件/增量解码、帧索引、半开样本区间裁剪 |
 | 输出 | Raw PCM、WAV、WAVE_FORMAT_EXTENSIBLE、RF64 |
-| 编码 | 4–32-bit PCM 原生 FLAC；整段与有界流式 API；effort 0–8；Ogg 输出 |
+| 编码 | 4–32-bit PCM 原生 FLAC；整段与有界流式 API；effort 0–8；有界 Ogg FLAC 输出 |
 
 实现依据 [RFC 9639](https://www.rfc-editor.org/rfc/rfc9639.html)，并应用已核验勘误 [8256](https://www.rfc-editor.org/errata/eid8256)、[8810](https://www.rfc-editor.org/errata/eid8810)。
 
@@ -28,7 +28,7 @@ MoonFLAC 是面向 native、JavaScript 和 WebAssembly GC 的纯 MoonBit FLAC �
 安装已发布的库：
 
 ```sh
-moon add 0717lee/moonflac@0.2.4
+moon add 0717lee/moonflac@0.3.0
 ```
 
 Mooncakes：<https://mooncakes.io/docs/0717lee/moonflac>
@@ -66,20 +66,20 @@ moon run cmd/moonflac --target native -- ogg output.flac output.oga
 
 ## Ogg FLAC 输出
 
-`ogg_from_flac(native)` 验证一份完整的原生 FLAC，并写出单逻辑流 Ogg FLAC，保留 STREAMINFO 和元数据。`encode_ogg_pcm(samples, config)` 是整段 PCM 到 Ogg 的便捷路径。
+`ogg_from_flac(native)` 验证一份完整的原生 FLAC，并写出单逻辑流 Ogg FLAC，保留 STREAMINFO 和元数据。`encode_ogg_pcm(samples, config)` 是整段 PCM 到 Ogg 的便捷路径。`OggStreamWriter` 是有界 native FLAC 到 Ogg API：`push` 接受字节前缀，`next` 输出独立页或请求输入，`finish` 标记 EOF；继续调用 `next` 排空页面直至最终 EOS 页。
 
 ```sh
 moonflac ogg recording.flac recording.oga
 moonflac info recording.oga
 ```
 
-`--serial HEX` 设置逻辑流序号；`--vendor NAME` 只在源文件没有 Vorbis 注释时设置 vendor。CLI 当前把输入整体读入内存；原生 `Encoder` 仍是有界流式路径。[`examples/ogg`](examples/ogg/main.mbt) 是三目标往返示例。
+`--serial HEX` 设置逻辑流序号；`--vendor NAME` 只在源文件没有任何 metadata packet 时设置 vendor。CLI 按 64 KiB 分块读取 native 输入并逐页写入同目录临时文件，保留内存不随时长增长；仅在 `OggDone` 后原子替换目标，因此晚期 MD5/截断失败不会破坏已有输出。[`examples/ogg`](examples/ogg/main.mbt) 是三目标往返示例。
 
 ## 库与流式 API
 
 以 `@flac` 导入 `0717lee/moonflac`。`decode(bytes)` 解码单个流，`decode_chained(bytes)` 分别返回 Ogg 链接。长流使用 `Decoder::new()`、`push`、`next`、`finish`，逐帧消费。所有权、错误、完整性时序和资源限制见 [API 文档](docs/API.md)。
 
-`encode_pcm(samples, EncoderConfig::new(format))` 返回已最终化的原生 FLAC。`Encoder` 提供有界流式编码，保留 PCM 不超过 `block_size * channels`。`OggDemux` 提供增量 Ogg 输入。
+`encode_pcm(samples, EncoderConfig::new(format))` 返回已最终化的原生 FLAC。`Encoder` 提供有界流式编码，保留 PCM 不超过 `block_size * channels`。`OggDemux` 提供增量 Ogg 输入，`OggStreamWriter` 提供有界 Ogg FLAC 输出。
 
 ## 浏览器 Playground
 
@@ -92,16 +92,16 @@ node playground/serve.mjs
 
 ## 验证
 
-- native、JavaScript、wasm-gc：各 **197/197** 项目测试。
+- native、JavaScript、wasm-gc：各 **206/206** 项目测试。
 - CI：三后端 check/test/build、CLI 合同测试、libFLAC PCM 对照和浏览器构建。
-- 干净 clone：三后端 197/197，CLI 合同测试通过。
-- Ogg 输出：libFLAC `-t` 通过；16/24/32-bit、2/6/8 声道 PCM 逐字节一致。
+- 干净 clone：三后端 206/206，CLI 合同测试通过。
+- Ogg 流式 CLI：FFmpeg 9.0.1 fallback 解码 16/24/32-bit、2/6/8 声道 PCM 逐字节一致；本轮环境没有 libFLAC。
 - 历史解码/编码/长流证据摘要见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
 libFLAC 是独立 oracle；MoonFLAC 不使用自身解码结果作为参考。超过 libFLAC 的性能目标未完成。
 
 ## 边界
 
-`ogg` CLI 会把输入整体读入内存。有界 Ogg 流式写入器、MP4/Matroska 映射、系统播放器后端和 AudioWorklet 播放不在范围内。资源限制会显式报错，异常大的合法输入可以提高限制。
+MP4/Matroska 映射、系统播放器后端和 AudioWorklet 播放不在范围内。资源限制会显式报错，异常大的合法输入可以提高限制。
 
 Apache-2.0，见 [LICENSE](LICENSE) 和 [THIRD_PARTY.md](THIRD_PARTY.md)。当前检出即公开提交版本，见 [HACKATHON.md](HACKATHON.md)。

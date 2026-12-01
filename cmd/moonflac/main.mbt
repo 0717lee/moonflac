@@ -277,6 +277,20 @@ extern "C" fn open_input(path : Bytes, length : Int32) -> Int32 = "moonflac_open
 extern "C" fn open_output(path : Bytes, length : Int32) -> Int32 = "moonflac_open_output"
 
 ///|
+#borrow(path)
+extern "C" fn open_staged_output(
+  path : Bytes,
+  length : Int32,
+) -> Int32 = "moonflac_open_staged_output"
+
+///|
+#borrow(path)
+extern "C" fn commit_output(
+  path : Bytes,
+  length : Int32,
+) -> Int32 = "moonflac_commit_output"
+
+///|
 #borrow(bytes)
 extern "C" fn read_chunk(bytes : FixedArray[Byte], length : Int32) -> Int32 = "moonflac_read"
 
@@ -333,46 +347,70 @@ fn metadata_json(metadata : @flac.Metadata) -> Json {
 }
 
 ///|
-fn read_entire_input() -> Bytes raise CliFailure {
-  let buffer : FixedArray[Byte] = FixedArray::make(65536, 0)
-  let bytes : Array[Byte] = []
-  while true {
-    let count = read_chunk(buffer, buffer.length())
-    if count < 0 {
-      raise CliFailure(4, "cannot read input")
-    }
-    if count == 0 {
-      break
-    }
-    for i = 0; i < count; i = i + 1 {
-      bytes.push(buffer[i])
-    }
-  }
-  Bytes::from_array(bytes)
-}
-
-///|
 fn execute_ogg(options : Options) -> Unit raise {
   let path = @utf8.encode(options.input)
   if open_input(path, path.length()) != 0 {
     raise CliFailure(4, "cannot open native FLAC input")
   }
-  let native = read_entire_input()
-  let ogg = @flac.ogg_from_flac(
-    native,
+  let writer = @flac.OggStreamWriter::new(
     serial=options.serial,
     vendor=options.vendor,
+    max_buffer_bytes=options.max_buffer,
   )
   let destination = @utf8.encode(options.output)
-  let status = open_output(destination, destination.length())
+  let status = open_staged_output(destination, destination.length())
   if status == -2 {
     raise CliFailure(2, "input and output refer to the same file")
   }
   if status != 0 {
     raise CliFailure(4, "cannot open Ogg output")
   }
-  output_bytes(ogg)
-  println("Wrote \{ogg.length()} Ogg FLAC bytes to \{options.output}")
+  let buffer : FixedArray[Byte] = FixedArray::make(65536, 0)
+  let mut pending : Bytes = b""
+  let mut eof = false
+  let mut written = 0L
+  while true {
+    match writer.next() {
+      @flac.OggPage(page) => {
+        output_bytes(page)
+        written += page.length().to_int64()
+        continue
+      }
+      @flac.OggNeedInput => {
+        if pending.is_empty() {
+          if eof {
+            raise CliFailure(3, "Ogg writer requested data after end of input")
+          }
+          let count = read_chunk(buffer, buffer.length())
+          if count < 0 {
+            raise CliFailure(4, "cannot read native FLAC input")
+          }
+          if count == 0 {
+            writer.finish()
+            eof = true
+            continue
+          }
+          pending = Bytes::makei(count, i => buffer[i])
+        }
+        let accepted = writer.push(pending)
+        if accepted == 0 {
+          raise CliFailure(3, "Ogg writer made no progress accepting input")
+        }
+        pending = pending[accepted:].to_owned()
+      }
+      @flac.OggDone => {
+        let committed = commit_output(destination, destination.length())
+        if committed == -2 {
+          raise CliFailure(2, "input and output refer to the same file")
+        }
+        if committed != 0 {
+          raise CliFailure(4, "cannot replace Ogg output")
+        }
+        println("Wrote \{written} Ogg FLAC bytes to \{options.output}")
+        return
+      }
+    }
+  }
 }
 
 ///|

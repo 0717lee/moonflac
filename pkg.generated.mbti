@@ -181,6 +181,22 @@ pub fn OggDemux::new(max_packet_bytes? : Int32) -> Self
 pub fn OggDemux::peak_buffered_bytes(Self) -> Int32
 pub fn OggDemux::push(Self, Bytes) -> Array[Bytes] raise FlacError
 
+pub(all) enum OggStreamEvent {
+  OggPage(Bytes)
+  OggNeedInput
+  OggDone
+}
+
+type OggStreamWriter
+pub fn OggStreamWriter::buffered_bytes(Self) -> Int32
+pub fn OggStreamWriter::finish(Self) -> Unit raise FlacError
+pub fn OggStreamWriter::new(serial? : UInt32, vendor? : String, max_buffer_bytes? : Int32) -> Self raise FlacError
+pub fn OggStreamWriter::next(Self) -> OggStreamEvent raise FlacError
+pub fn OggStreamWriter::output_buffered_bytes(Self) -> Int32
+pub fn OggStreamWriter::peak_buffered_bytes(Self) -> Int32
+pub fn OggStreamWriter::peak_output_buffered_bytes(Self) -> Int32
+pub fn OggStreamWriter::push(Self, Bytes) -> Int32 raise FlacError
+
 #derive(Eq, @debug.Debug)
 pub(all) struct PcmFormat {
   sample_rate : Int32

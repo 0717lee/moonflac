@@ -19,7 +19,7 @@ MoonFLAC is a pure MoonBit lossless FLAC codec for native, JavaScript and WebAss
 | Containers | Native/Ogg FLAC decode with chained links; Ogg FLAC muxing from native frames |
 | Access | Whole-file and incremental decode, frame index, half-open sample cropping |
 | Output | Raw PCM, WAV, WAVE_FORMAT_EXTENSIBLE and RF64 |
-| Encoding | Native FLAC from 4–32-bit PCM; whole-buffer and bounded streaming APIs; effort 0–8; Ogg output |
+| Encoding | Native FLAC from 4–32-bit PCM; whole-buffer and bounded streaming APIs; effort 0–8; bounded Ogg FLAC output |
 
 The implementation follows [RFC 9639](https://www.rfc-editor.org/rfc/rfc9639.html), including verified errata [8256](https://www.rfc-editor.org/errata/eid8256) and [8810](https://www.rfc-editor.org/errata/eid8810).
 
@@ -30,7 +30,7 @@ Install the [MoonBit toolchain](https://www.moonbitlang.com/download/), a native
 Install the published library:
 
 ```sh
-moon add 0717lee/moonflac@0.2.4
+moon add 0717lee/moonflac@0.3.0
 ```
 
 Mooncakes: <https://mooncakes.io/docs/0717lee/moonflac>
@@ -68,20 +68,20 @@ Sample ranges are zero-based `[start, end)`, per channel. Exit codes: `0` succes
 
 ## Ogg FLAC output
 
-`ogg_from_flac(native)` validates one complete native FLAC stream and writes one Ogg FLAC logical stream, preserving STREAMINFO and metadata. `encode_ogg_pcm(samples, config)` is the whole-buffer PCM-to-Ogg path.
+`ogg_from_flac(native)` validates one complete native FLAC stream and writes one Ogg FLAC logical stream, preserving STREAMINFO and metadata. `encode_ogg_pcm(samples, config)` is the whole-buffer PCM-to-Ogg path. `OggStreamWriter` is the bounded native-FLAC-to-Ogg API: `push` accepts byte prefixes, `next` emits owned pages or requests input, and `finish` marks EOF; continue calling `next` to drain pages through the final EOS page.
 
 ```sh
 moonflac ogg recording.flac recording.oga
 moonflac info recording.oga
 ```
 
-`--serial HEX` sets the logical-stream serial; `--vendor NAME` sets the vendor only when the source has no Vorbis comment. The CLI stages its input in memory; the native `Encoder` remains the bounded streaming path. [`examples/ogg`](examples/ogg/main.mbt) is a three-target round trip.
+`--serial HEX` sets the logical-stream serial; `--vendor NAME` sets the vendor only when the source has no metadata packet. The CLI reads native input in 64 KiB chunks and writes one Ogg page at a time to a sibling temporary file; retained memory does not grow with duration. It atomically replaces the destination only after `OggDone`, so late MD5/truncation failures leave an existing output unchanged. [`examples/ogg`](examples/ogg/main.mbt) is a three-target round trip.
 
 ## Library and streaming
 
 Import `0717lee/moonflac` as `@flac`. `decode(bytes)` returns one stream; `decode_chained(bytes)` returns Ogg links separately. For long input, use `Decoder::new()`, `push`, `next` and `finish`; consume each frame before reading more data. [API documentation](docs/API.md) defines ownership, errors, integrity timing and resource limits.
 
-`encode_pcm(samples, EncoderConfig::new(format))` returns finalized native FLAC. `Encoder` provides bounded streaming with retained PCM capped at `block_size * channels`. `OggDemux` provides incremental Ogg input.
+`encode_pcm(samples, EncoderConfig::new(format))` returns finalized native FLAC. `Encoder` provides bounded streaming with retained PCM capped at `block_size * channels`. `OggDemux` provides incremental Ogg input, and `OggStreamWriter` provides bounded Ogg FLAC output.
 
 ## Browser playground
 
@@ -94,16 +94,16 @@ Open `http://127.0.0.1:8080`, choose JavaScript or WebAssembly GC, inspect metad
 
 ## Verification
 
-- Native, JavaScript and wasm-gc: **197/197** project tests each.
+- Native, JavaScript and wasm-gc: **206/206** project tests each.
 - CI: three-target check/test/build, CLI contract tests, libFLAC PCM comparison and browser build.
-- Clean clone: three targets 197/197, CLI contract test passes.
-- Ogg output: libFLAC `-t` accepted; 16/24/32-bit, 2/6/8-channel PCM matches byte-for-byte.
+- Clean clone: three targets 206/206, CLI contract test passes.
+- Ogg streaming CLI: FFmpeg 9.0.1 fallback decoded 16/24/32-bit, 2/6/8-channel PCM byte-for-byte; libFLAC was unavailable for this increment.
 - Historical decoder/encoder/long-stream evidence remains summarized in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 libFLAC is the independent oracle; MoonFLAC does not use its own decoder as reference. The performance goal of beating libFLAC is not met.
 
 ## Boundaries
 
-The `ogg` CLI stages its input in memory. A bounded Ogg streaming writer, MP4/Matroska mappings, OS player backends and AudioWorklet playback are out of scope. Resource limits are explicit errors and can be raised for unusually large valid inputs.
+MP4/Matroska mappings, OS player backends and AudioWorklet playback are out of scope. Resource limits are explicit errors and can be raised for unusually large valid inputs.
 
 Apache-2.0. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). This checkout is the public submission; see [HACKATHON.md](HACKATHON.md).

@@ -35,6 +35,7 @@ fn ogg_make_page(
   granule : UInt64,
   serial : UInt32,
   sequence : UInt32,
+  terminated~ : Bool = true,
 ) -> Bytes raise FlacError {
   let lacing : Array[Byte] = []
   let mut remaining = packet.length()
@@ -42,7 +43,9 @@ fn ogg_make_page(
     lacing.push(255)
     remaining -= 255
   }
-  lacing.push(remaining.to_byte())
+  if remaining != 0 || terminated {
+    lacing.push(remaining.to_byte())
+  }
   if lacing.length() > 255 {
     raise Limit("Ogg page requires more than 255 lacing values")
   }
@@ -82,6 +85,11 @@ fn ogg_packet_pages(
   let mut offset = 0
   let mut sequence = first_sequence
   let mut first = true
+  let continued_granule = if granule == 0UL {
+    0UL
+  } else {
+    0xffffffffffffffffUL
+  }
   while packet.length() - offset > OGG_MAX_PACKET_CHUNK {
     let remaining = packet.length() - offset
     let take = if remaining == OGG_MAX_PAGE_DATA {
@@ -95,9 +103,10 @@ fn ogg_packet_pages(
       ogg_make_page(
         chunk,
         flags.to_byte(),
-        0xffffffffffffffffUL,
+        continued_granule,
         serial,
         sequence,
+        terminated=false,
       ),
     )
     offset += take

@@ -13,6 +13,7 @@ moonflac decode input.flac output.raw --raw --start 48000 --end 96000
 moonflac decode input.flac output.wav --rf64
 moonflac encode input.wav output.flac --effort 5
 moonflac encode input.pcm output.flac --raw --sample-rate 48000 --channels 2 --bits 24
+moonflac ogg input.flac output.oga [--serial HEX] [--vendor NAME]
 ```
 
 Both native FLAC and Ogg FLAC use the same commands. `info` and `verify`
@@ -81,6 +82,33 @@ instead preserves explicit `0x0`, checked against the input metadata contract.
 
 `io.c` implements file and stderr I/O only; all FLAC parsing, predictors,
 checksums, MD5, Ogg demultiplexing and WAV serialization remain MoonBit.
+
+## Ogg muxing
+
+`ogg INPUT OUTPUT` converts one native FLAC stream to one Ogg FLAC logical
+stream. It reads 64 KiB input chunks and writes each Ogg page immediately;
+neither the complete native input nor the complete Ogg output is retained.
+STREAMINFO and metadata packets are preserved, including packets spanning
+multiple pages. `--serial HEX` selects the logical-stream serial. `--vendor
+NAME` is used only when the source has no metadata packet. `--max-buffer`
+bounds aggregate native metadata and each audio packet. Output is not
+seekable and no header rewrite is required. The CLI writes to a sibling
+temporary file and atomically replaces the destination only after the complete
+stream, including any STREAMINFO MD5, has been validated. On malformed input or
+I/O failure the temporary file is removed and an existing destination is left
+unchanged. On Windows, staging and replacement use extended-length paths,
+including UNC destinations, so legal long target paths remain supported.
+
+```text
+python cmd/test_ogg_stream_cli.py --cli PATH_TO_MOONFLAC --ffmpeg ffmpeg --memory
+```
+
+The test uses libFLAC when `--flac PATH` is supplied or `flac` is on PATH;
+otherwise it decodes with FFmpeg and labels that fallback explicitly. It checks
+16/24/32-bit 2/6/8-channel PCM, a frame larger than one page, an independently
+parsed 70,000-byte metadata payload, serial/vendor options, error exits and
+optional process-memory samples for 5-second and 60-second inputs with an
+8 MiB peak-growth bound.
 
 ## Encoding
 

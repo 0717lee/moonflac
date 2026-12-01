@@ -47,6 +47,7 @@ jobs:
           python scripts/validate.py compare --cli "$cli" --corpus generated
           python cmd/test_cli.py --cli "$cli" --flac "$(command -v flac)"
           python cmd/test_encoder_cli.py --cli "$cli" --flac "$(command -v flac)"
+          python cmd/test_ogg_stream_cli.py --cli "$cli" --flac "$(command -v flac)"
       - name: Build browser decoder
         run: node playground/build.mjs
       - name: Preserve oracle evidence

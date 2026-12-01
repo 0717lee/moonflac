@@ -13,6 +13,10 @@ _tmp_*
 !/validation/evidence/README.md
 !/validation/evidence/2026-11-02-ogg-mux/
 !/validation/evidence/2026-11-02-ogg-mux/**
+!/validation/evidence/2026-12-01-ogg-stream/
+/validation/evidence/2026-12-01-ogg-stream/*
+!/validation/evidence/2026-12-01-ogg-stream/README.md
+# Raw C95 profiling stays local; the evidence README carries the published summary.
 
 # Historical performance snapshots and one-off benchmark scripts stay local.
 # The public tree keeps the current source, tests, examples and validation entry points.

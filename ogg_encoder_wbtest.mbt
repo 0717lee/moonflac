@@ -86,3 +86,24 @@ test "Ogg mux rejects non-FLAC input" {
   }
   assert_true(invalid)
 }
+
+///|
+test "Ogg packet pagination handles exact page-sized chunks" {
+  let exact = Bytes::make(65025, 0)
+  let (pages, next) = ogg_packet_pages(exact, 1U, 0U, 1UL, false)
+  assert_eq(pages.length(), 2)
+  assert_eq(next, 2U)
+  let tail = pages[1].to_array()
+  assert_eq(tail[26].to_int(), 2)
+  assert_eq(tail[27].to_int(), 255)
+  assert_eq(tail[28].to_int(), 0)
+  let larger = Bytes::make(65026, 0)
+  let (pages, next) = ogg_packet_pages(larger, 1U, 0U, 1UL, false)
+  assert_eq(pages.length(), 2)
+  assert_eq(next, 2U)
+  let first = pages[0].to_array()
+  assert_eq(first[26].to_int(), 255)
+  for i = 0; i < 255; i = i + 1 {
+    assert_eq(first[27 + i].to_int(), 255)
+  }
+}
