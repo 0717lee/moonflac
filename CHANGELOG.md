@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 — 2026-12-01
+
+### Fixed
+
+- The Ogg CLI contract no longer invokes FFmpeg when libFLAC is available,
+  restoring Linux CI environments without FFmpeg. No runtime behavior change.
+
 ## 0.3.1 — 2026-12-01
 
 ### Fixed

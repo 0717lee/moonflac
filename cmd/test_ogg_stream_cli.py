@@ -78,7 +78,6 @@ def main():
         return result.stdout if capture else b""
 
     def verify_ogg(path, raw, bits, channels):
-        run(ffmpeg, "-v", "error", "-i", str(path), "-f", "null", "-")
         if flac:
             decoded = path.with_suffix(".raw")
             run(flac, "-t", str(path))
@@ -86,6 +85,7 @@ def main():
                 "--endian=little", "--sign=signed", "-o", str(decoded), str(path))
             assert decoded.read_bytes() == raw
             return "libFLAC"
+        run(ffmpeg, "-v", "error", "-i", str(path), "-f", "null", "-")
         decoded = run(ffmpeg, "-v", "error", "-i", str(path), "-map", "0:a:0",
                       "-f", f"s{bits}le", "-acodec", f"pcm_s{bits}le", "-")
         assert decoded == raw, (len(decoded), len(raw))

@@ -1,6 +1,6 @@
 # MoonFLAC · 2026 MoonBit 黑客松
 
-> 状态（2026-12-01）：0.3.1 已按验收指南准备。审核通过后无需再提交表格；保持开发并把内容上传到 GitHub 即可。公开仓库、CI、Release、PR/Issue 和 Mooncakes 均已就绪。
+> 状态（2026-12-01）：0.3.2 已按验收指南准备。审核通过后无需再提交表格；保持开发并把内容上传到 GitHub 即可。公开仓库、CI、Release、PR/Issue 和 Mooncakes 均已就绪。
 
 ## 项目
 
@@ -28,7 +28,7 @@ moonflac ogg input.flac output.oga [--serial HEX] [--vendor NAME]
 - native / JavaScript / wasm-gc：各 **206/206** 项目测试。
 - CI：三后端 check/test/build、CLI 合同测试、libFLAC PCM 对照、浏览器构建。
 - Ogg 流式 CLI 经 FFmpeg 9.0.1 fallback 解码；16/24/32-bit、2/6/8 声道 PCM 逐字节一致。
-- 0.3.1 干净 clone 未重新运行；当前工作区三目标验证通过。
+- 0.3.2 干净 clone 未重新运行；当前工作区三目标验证通过。
 
 证据：[验收摘要](docs/ACCEPTANCE.md) · [Ogg 收据](validation/evidence/2026-12-01-ogg-stream/README.md) · [CI](https://github.com/0717lee/moonflac/actions/workflows/ci.yml)
 
@@ -54,7 +54,7 @@ ffmpeg -v error -i output.oga -f null -
 
 - 性能目标“超过 libFLAC”未完成。
 - MP4/Matroska、系统播放器、AudioWorklet 不在范围内。
-- 发布版本为 `0.3.1`，GitHub Release 提供源码归档。
+- 发布版本为 `0.3.2`，GitHub Release 提供源码归档。
 
 ## 验收状态
 
@@ -63,7 +63,7 @@ ffmpeg -v error -i output.oga -f null -
 - [x] README、安装方式、可运行示例
 - [x] CI 覆盖检查、构建、测试
 - [x] 206/206 测试与 FFmpeg fallback 独立验证
-- [x] Mooncakes `0717lee/moonflac@0.3.1`
+- [x] Mooncakes `0717lee/moonflac@0.3.2`
 - [x] Apache-2.0，第三方来源已记录
 
 审核通过后无需再提交表格；后续只需保持开发并同步 GitHub。项目摘要见 [SUBMISSION.md](SUBMISSION.md)。
