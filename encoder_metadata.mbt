@@ -98,10 +98,7 @@ fn encmeta_serialize(
 }
 
 ///|
-/// Build a native header with encoder-owned STREAMINFO and caller metadata.
-/// Zero statistics represent an unfinished stream. Finalization can replace
-/// the first 42 bytes while retaining metadata and the first-frame offset.
-fn encoder_header(
+fn encmeta_streaminfo(
   config : EncoderConfig,
   total_samples : Int64,
   md5 : Bytes,
@@ -150,7 +147,27 @@ fn encoder_header(
   for byte in md5 {
     streaminfo.push(byte)
   }
-  let info_bytes = Bytes::from_array(streaminfo)
+  Bytes::from_array(streaminfo)
+}
+
+///|
+/// Build a native header with encoder-owned STREAMINFO and caller metadata.
+/// Zero statistics represent an unfinished stream. Finalization can replace
+/// the first 42 bytes while retaining metadata and the first-frame offset.
+fn encoder_header(
+  config : EncoderConfig,
+  total_samples : Int64,
+  md5 : Bytes,
+  min_frame_size : Int32,
+  max_frame_size : Int32,
+) -> Bytes raise FlacError {
+  let info_bytes = encmeta_streaminfo(
+    config,
+    total_samples,
+    md5,
+    min_frame_size,
+    max_frame_size,
+  )
   let header = encmeta_serialize(
     info_bytes,
     config.metadata,
@@ -212,4 +229,28 @@ fn encoder_header(
         }
       }
   }
+}
+
+///|
+/// Copy a post-injection header template and replace only its STREAMINFO.
+fn encoder_final_header(
+  config : EncoderConfig,
+  template : Bytes,
+  total_samples : Int64,
+  md5 : Bytes,
+  min_frame_size : Int32,
+  max_frame_size : Int32,
+) -> Bytes raise FlacError {
+  let streaminfo = encmeta_streaminfo(
+    config,
+    total_samples,
+    md5,
+    min_frame_size,
+    max_frame_size,
+  )
+  let out = template.to_array()
+  for i in 0..<streaminfo.length() {
+    out[8 + i] = streaminfo[i]
+  }
+  Bytes::from_array(out)
 }

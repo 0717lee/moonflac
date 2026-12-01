@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.4 — 2026-12-01
+
+### Performance
+
+- Use CRC16 slicing-by-4 for frames of at least 64 KiB while retaining the serial path for small frames. Local A/B kept noise-neutral, improved AR24 by about 1% and the maximum-block case by about 13%, with byte-identical output.
+- Cache the post-channel-mask header template and replace only STREAMINFO at finish, avoiding repeated metadata serialization and parsing. A 1 MiB metadata A/B measured 1.49x with byte-identical output; core noise/AR/maximum-block cases stayed neutral to 3% faster.
+
+### Validation
+
+- Three-backend `moon check --deny-warn`: 0 warnings; 209/209 tests pass on
+  native, JavaScript and wasm-gc.
+- CRC16 and metadata-template A/B runs produced byte-identical output.
+
 ## 0.3.3 — 2026-12-01
 
 ### Fixed

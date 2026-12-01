@@ -6,13 +6,13 @@ MoonFLAC implements RFC 9639 decoding, native FLAC encoding, Ogg FLAC muxing, na
 
 | Gate | Result |
 |---|---|
-| Native / JavaScript / wasm-gc | 206/206 project tests each |
-| Clean clone | Not rerun for 0.3.3 |
+| Native / JavaScript / wasm-gc | 209/209 project tests each |
+| Clean clone | Not rerun for 0.3.4 |
 | CI | three-target check/test/build, examples, CLI contracts, libFLAC PCM comparison, browser build |
 | Ogg streaming CLI | FFmpeg 9.0.1 fallback decoded 16/24/32-bit, 2/6/8-channel PCM byte-for-byte; libFLAC unavailable for this increment |
 | Browser | JavaScript and wasm-gc artifacts run in a Worker; integer WAV export preserves source precision |
-| Release | `v0.3.3` |
-| Mooncakes | [`0717lee/moonflac@0.3.3`](https://mooncakes.io/docs/0717lee/moonflac) |
+| Release | `v0.3.4` |
+| Mooncakes | [`0717lee/moonflac@0.3.4`](https://mooncakes.io/docs/0717lee/moonflac) |
 
 ## Historical baseline
 

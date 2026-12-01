@@ -30,7 +30,7 @@ Install the [MoonBit toolchain](https://www.moonbitlang.com/download/), a native
 Install the published library:
 
 ```sh
-moon add 0717lee/moonflac@0.3.3
+moon add 0717lee/moonflac@0.3.4
 ```
 
 Mooncakes: <https://mooncakes.io/docs/0717lee/moonflac>
@@ -94,9 +94,9 @@ Open `http://127.0.0.1:8080`, choose JavaScript or WebAssembly GC, inspect metad
 
 ## Verification
 
-- Native, JavaScript and wasm-gc: **206/206** project tests each.
+- Native, JavaScript and wasm-gc: **209/209** project tests each.
 - CI: three-target check/test/build, CLI contract tests, libFLAC PCM comparison and browser build.
-- Clean clone: three targets 206/206, CLI contract test passes.
+- Clean clone: not rerun for 0.3.4; the current workspace passed all three targets.
 - Ogg streaming CLI: FFmpeg 9.0.1 fallback decoded 16/24/32-bit, 2/6/8-channel PCM byte-for-byte; libFLAC was unavailable for this increment.
 - Historical decoder/encoder/long-stream evidence remains summarized in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 

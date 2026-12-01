@@ -31,6 +31,50 @@ test "encoder bit writer signed33 and partial byte unary exact bytes" {
 }
 
 ///|
+test "encoder CRC16 slice tables match independent bit transitions" {
+  for byte = 0; byte < 256; byte = byte + 1 {
+    let mut crc = 0
+    crc = crc_table_serial(crc, byte, 16)
+    assert_eq(frame_crc16_table[byte], crc)
+    crc = crc_table_serial(crc, 0, 16)
+    assert_eq(frame_crc16_slice2[byte], crc)
+    crc = crc_table_serial(crc, 0, 16)
+    assert_eq(frame_crc16_slice3[byte], crc)
+    crc = crc_table_serial(crc, 0, 16)
+    assert_eq(frame_crc16_slice4[byte], crc)
+  }
+}
+
+///|
+test "encoder CRC16 slicing and old tail match independent bit oracle" {
+  for length = 0; length <= 260; length = length + 1 {
+    let out = EncoderBits::new()
+    let mut expected16 = 0
+    let mut expected8 = 0
+    for i = 0; i < length; i = i + 1 {
+      let byte = (i * 73 + 19) & 255
+      out.write(byte.to_int64(), 8)
+      expected16 = crc_table_serial(expected16, byte, 16)
+      expected8 = crc_table_serial(expected8, byte, 8)
+    }
+    out.write(1L, length % 8)
+    assert_eq(out.crc(16), expected16)
+    assert_eq(out.crc(8), expected8)
+    assert_eq(out.crc(16), expected16)
+  }
+  for length in [511, 512, 513, 1024, 4097, 65535, 65536, 65537] {
+    let out = EncoderBits::new()
+    let mut expected = 0
+    for i = 0; i < length; i = i + 1 {
+      let byte = (i * 151 + (i >> 3) * 29 + 7) & 255
+      out.write(byte.to_int64(), 8)
+      expected = crc_table_serial(expected, byte, 16)
+    }
+    assert_eq(out.crc(16), expected)
+  }
+}
+
+///|
 test "encoder canonical extended numbers exact octets" {
   let values = [
     127L, 128L, 2048L, 65536L, 2097152L, 67108864L, 2147483648L, 68719476735L,

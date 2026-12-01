@@ -4,6 +4,7 @@
 /// an accepted count of zero means the pending output/block must be drained.
 struct Encoder {
   config : EncoderConfig
+  header_template : Bytes
   pcm : Array[Int32]
   digest : Md5
   plan_scratch : EncoderPlanScratch
@@ -50,10 +51,10 @@ fn validate_encoder_config(config : EncoderConfig) -> Unit raise FlacError {
 pub fn Encoder::new(config : EncoderConfig) -> Encoder raise FlacError {
   validate_encoder_config(config)
   let config = { ..config, metadata: config.metadata[:].to_owned(), }
-  let header = encoder_header(config, 0L, Bytes::make(16, 0), 0, 0)
+  let header_template = encoder_header(config, 0L, Bytes::make(16, 0), 0, 0)
   let seek_points = if config.metadata.any(block => block.kind == 3) {
     let (metadata, _) = parse_metadata(
-      header,
+      header_template,
       max_metadata_bytes=config.max_metadata_bytes,
     )
     metadata.seek_points
@@ -62,13 +63,14 @@ pub fn Encoder::new(config : EncoderConfig) -> Encoder raise FlacError {
   }
   {
     config,
+    header_template,
     pcm: [],
     digest: Md5::new(),
     plan_scratch: EncoderPlanScratch::new(),
     seek_points,
     seek_cursor: 0,
     frame_offset: 0L,
-    queued: Some(header),
+    queued: Some(header_template),
     ended: false,
     failed: None,
     summary: None,
@@ -237,8 +239,9 @@ fn Encoder::read_encoded(self : Encoder) -> EncodeEvent raise FlacError {
       )
     }
     let md5 = self.digest.digest()
-    let final_header = encoder_header(
+    let final_header = encoder_final_header(
       self.config,
+      self.header_template,
       self.samples,
       md5,
       self.min_frame,

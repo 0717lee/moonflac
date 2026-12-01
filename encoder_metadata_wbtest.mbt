@@ -145,6 +145,77 @@ test "encoder channel mask merges without losing tags or vendor" {
 }
 
 ///|
+test "encoder header template cache preserves large injected metadata" {
+  let comment = encmeta_comment(
+    {
+      vendor: "header-cache",
+      entries: Array::makei(4096, i => "TAG\{i}=cached-metadata"),
+    },
+    1000000,
+  )
+  let picture : Array[Byte] = []
+  encmeta_integer(picture, 3UL, 4)
+  let media_type = @utf8.encode("image/png")
+  encmeta_integer(picture, media_type.length().to_uint64(), 4)
+  for byte in media_type {
+    picture.push(byte)
+  }
+  let description = @utf8.encode("cached picture")
+  encmeta_integer(picture, description.length().to_uint64(), 4)
+  for byte in description {
+    picture.push(byte)
+  }
+  encmeta_integer(picture, 64UL, 4)
+  encmeta_integer(picture, 64UL, 4)
+  encmeta_integer(picture, 24UL, 4)
+  encmeta_integer(picture, 0UL, 4)
+  let pixels = Bytes::makei(262144, i => (i % 251).to_byte())
+  encmeta_integer(picture, pixels.length().to_uint64(), 4)
+  for byte in pixels {
+    picture.push(byte)
+  }
+  let seektable : Array[Byte] = []
+  for _i in 0..<4096 {
+    encmeta_integer(seektable, 0xffffffffffffffffUL, 8)
+    encmeta_integer(seektable, 0UL, 8)
+    encmeta_integer(seektable, 0UL, 2)
+  }
+  let config = {
+    ..encmeta_test_config(),
+    block_size: 64,
+    effort: 0,
+    channel_mask: Some(0x60fU),
+    metadata: [
+      { kind: 4, data: comment, },
+      { kind: 6, data: Bytes::from_array(picture), },
+      { kind: 3, data: Bytes::from_array(seektable), },
+    ],
+  }
+  let samples = Array::makei(67 * 6, i => i * 37 % 2001 - 1000)
+  let encoded = encode_pcm(samples, config)
+  let (metadata, header_end) = parse_metadata(encoded)
+  let final_header = encoded[:header_end].to_owned()
+  let template = encoder_header(config, 0L, Bytes::make(16, 0), 0, 0)
+  let rebuilt = encoder_header(
+    config,
+    metadata.info.total_samples,
+    metadata.info.md5,
+    metadata.info.min_frame_size,
+    metadata.info.max_frame_size,
+  )
+  assert_eq(final_header, rebuilt)
+  assert_eq(final_header[42:], template[42:])
+  assert_eq(metadata.channel_mask(), Some(0x60fU))
+  assert_eq(metadata.comments.unwrap().entries.length(), 4097)
+  assert_eq(metadata.pictures[0].data.length(), 262144)
+  assert_eq(metadata.seek_points.length(), 4096)
+  let (template_metadata, _) = parse_metadata(template)
+  for i in 1..<metadata.blocks.length() {
+    assert_eq(metadata.blocks[i].data, template_metadata.blocks[i].data)
+  }
+}
+
+///|
 test "encoder metadata rejects illegal supplied blocks and limits" {
   let config = encmeta_test_config()
   let comment = encmeta_comment({ vendor: "x", entries: [], }, 1000)

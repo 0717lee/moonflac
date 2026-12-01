@@ -28,7 +28,7 @@ MoonFLAC 是面向 native、JavaScript 和 WebAssembly GC 的纯 MoonBit FLAC �
 安装已发布的库：
 
 ```sh
-moon add 0717lee/moonflac@0.3.3
+moon add 0717lee/moonflac@0.3.4
 ```
 
 Mooncakes：<https://mooncakes.io/docs/0717lee/moonflac>
@@ -92,9 +92,9 @@ node playground/serve.mjs
 
 ## 验证
 
-- native、JavaScript、wasm-gc：各 **206/206** 项目测试。
+- native、JavaScript、wasm-gc：各 **209/209** 项目测试。
 - CI：三后端 check/test/build、CLI 合同测试、libFLAC PCM 对照和浏览器构建。
-- 干净 clone：三后端 206/206，CLI 合同测试通过。
+- 干净 clone：0.3.4 未重新运行；当前工作区三后端验证通过。
 - Ogg 流式 CLI：FFmpeg 9.0.1 fallback 解码 16/24/32-bit、2/6/8 声道 PCM 逐字节一致；本轮环境没有 libFLAC。
 - 历史解码/编码/长流证据摘要见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
