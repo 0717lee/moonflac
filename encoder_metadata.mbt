@@ -162,11 +162,7 @@ fn encoder_header(
   max_frame_size : Int32,
 ) -> Bytes raise FlacError {
   let info_bytes = encmeta_streaminfo(
-    config,
-    total_samples,
-    md5,
-    min_frame_size,
-    max_frame_size,
+    config, total_samples, md5, min_frame_size, max_frame_size,
   )
   let header = encmeta_serialize(
     info_bytes,
@@ -242,11 +238,7 @@ fn encoder_final_header(
   max_frame_size : Int32,
 ) -> Bytes raise FlacError {
   let streaminfo = encmeta_streaminfo(
-    config,
-    total_samples,
-    md5,
-    min_frame_size,
-    max_frame_size,
+    config, total_samples, md5, min_frame_size, max_frame_size,
   )
   let out = template.to_array()
   for i in 0..<streaminfo.length() {
