@@ -47,22 +47,22 @@ fn oggstream_collect(
 
 ///|
 test "Ogg stream writer continues a large audio frame across pages" {
-  let samples : Array[Int32] = Array::makei(2048 * 8, i => {
-    i * 131069 + i / 8 % 2
-  })
+  let samples = ogg_large_frame_test_samples(8192, 8)
   let config = EncoderConfig::new(
     { sample_rate: 48000, channels: 8, bits_per_sample: 32, },
-    block_size=2048,
+    block_size=8192,
     effort=0,
   )
   let native = encode_pcm(samples, config)
-  assert_true(native.length() > 65025)
+  let index = build_index(native)
+  assert_eq(index.frames.length(), 1)
+  assert_true(index.frames[0].bytes > OGG_MAX_PAGE_DATA)
   let (ogg, _, _) = oggstream_collect(native, 997)
-  assert_true(ogg.length() > 65025)
+  assert_eq(ogg, ogg_from_flac(native))
   let audio = decode(ogg)
   assert_eq(audio.frames.length(), 1)
-  assert_eq(audio.frames[0].block_size, 2048)
-  assert_eq(audio.frames[0].channels[7][2047], samples[2047 * 8 + 7])
+  assert_eq(audio.frames[0].block_size, 8192)
+  assert_eq(audio.frames[0].channels[7][8191], samples[8191 * 8 + 7])
   assert_eq(audio.integrity, Md5Verified)
 }
 

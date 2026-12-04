@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import struct
 import subprocess
@@ -26,7 +27,11 @@ def pcm_bytes(bits, channels, frames):
     return bytes(out)
 
 
-def ogg_metadata_payloads(path):
+def noisy_pcm_bytes(bits, channels, frames):
+    return random.Random(0x4D464C43).randbytes(bits // 8 * channels * frames)
+
+
+def ogg_packets(path):
     data = path.read_bytes()
     packets = []
     packet = bytearray()
@@ -46,6 +51,11 @@ def ogg_metadata_payloads(path):
         offset = cursor
     assert not packet
     assert packets and packets[0][:5] == b"\x7fFLAC"
+    return packets
+
+
+def ogg_metadata_payloads(path):
+    packets = ogg_packets(path)
     header_count = int.from_bytes(packets[0][7:9], "big")
     metadata = []
     for item in packets[1:]:
@@ -116,9 +126,9 @@ def main():
         for bits, channels, frames, block in (
             (16, 2, 5000, 1024),
             (24, 6, 3000, 512),
-            (32, 8, 2048, 2048),
+            (32, 8, 8192, 8192),
         ):
-            raw = pcm_bytes(bits, channels, frames)
+            raw = noisy_pcm_bytes(bits, channels, frames) if bits == 32 else pcm_bytes(bits, channels, frames)
             source = work / f"source-{bits}-{channels}.raw"
             native = work / f"source-{bits}-{channels}.flac"
             ogg = work / f"output-{bits}-{channels}.oga"
@@ -129,7 +139,10 @@ def main():
             run(cli, "ogg", str(native), str(ogg))
             oracle = verify_ogg(ogg, raw, bits, channels)
             if bits == 32:
-                assert native.stat().st_size > 65025 and ogg.stat().st_size > 65025
+                packets = ogg_packets(ogg)
+                header_count = int.from_bytes(packets[0][7:9], "big")
+                audio = packets[1 + header_count:]
+                assert len(audio) == 1 and len(audio[0]) > 65025
             checks.append(f"{bits}-bit/{channels}-channel incremental CLI mux and exact {oracle} PCM")
 
         raw = pcm_bytes(16, 2, 256)

@@ -96,8 +96,9 @@ Open `http://127.0.0.1:8080`, choose JavaScript or WebAssembly GC, inspect metad
 
 - Native, JavaScript and wasm-gc: **209/209** project tests each.
 - CI: three-target check/test/build, CLI contract tests, libFLAC PCM comparison and browser build.
-- Clean clone: not rerun for 0.3.4; the current workspace passed all three targets.
-- Ogg streaming CLI: FFmpeg 9.0.1 fallback decoded 16/24/32-bit, 2/6/8-channel PCM byte-for-byte; libFLAC was unavailable for this increment.
+- Clean local clone with current changes: all three targets, examples and CLI contracts passed.
+- Ogg streaming CLI: FFmpeg 9.0.1 and libFLAC 1.5.0 decoded 16/24/32-bit, 2/6/8-channel PCM byte-for-byte, including a verified multi-page 32-bit/8-channel audio packet and 70,000-byte metadata payload.
+- Ogg boundary probe: two 2,097,138-byte audio packets and a 16,777,215-byte metadata payload passed libFLAC 1.5.0 with exact PCM.
 - Historical decoder/encoder/long-stream evidence remains summarized in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 libFLAC is the independent oracle; MoonFLAC does not use its own decoder as reference. The performance goal of beating libFLAC is not met.

@@ -94,8 +94,9 @@ node playground/serve.mjs
 
 - native、JavaScript、wasm-gc：各 **209/209** 项目测试。
 - CI：三后端 check/test/build、CLI 合同测试、libFLAC PCM 对照和浏览器构建。
-- 干净 clone：0.3.4 未重新运行；当前工作区三后端验证通过。
-- Ogg 流式 CLI：FFmpeg 9.0.1 fallback 解码 16/24/32-bit、2/6/8 声道 PCM 逐字节一致；本轮环境没有 libFLAC。
+- 全新本地 clone（包含当前改动）：三后端、示例和 CLI 合同测试均通过。
+- Ogg 流式 CLI：FFmpeg 9.0.1 和 libFLAC 1.5.0 解码 16/24/32-bit、2/6/8 声道 PCM 均逐字节一致，覆盖经确认跨页的 32-bit/8 声道音频 packet 和 70,000 字节元数据 payload。
+- Ogg 边界验证：两个 2,097,138 字节音频 packet 和 16,777,215 字节元数据 payload 均通过 libFLAC 1.5.0，PCM 逐字节一致。
 - 历史解码/编码/长流证据摘要见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
 libFLAC 是独立 oracle；MoonFLAC 不使用自身解码结果作为参考。超过 libFLAC 的性能目标未完成。

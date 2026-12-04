@@ -41,20 +41,35 @@ test "Ogg mux roundtrip preserves PCM and stream metadata" {
 }
 
 ///|
+fn ogg_large_frame_test_samples(
+  frames : Int32,
+  channels : Int32,
+) -> Array[Int32] {
+  let mut state = 0x4d464c43U
+  Array::makei(frames * channels, _i => {
+    state = state * 1664525U + 1013904223U
+    state.reinterpret_as_int()
+  })
+}
+
+///|
 test "Ogg mux continues a frame across pages" {
-  let samples : Array[Int32] = Array::make(2048 * 8, 0)
+  let samples = ogg_large_frame_test_samples(8192, 8)
   let config = EncoderConfig::new(
     { sample_rate: 48000, channels: 8, bits_per_sample: 32, },
-    block_size=2048,
+    block_size=8192,
     effort=0,
   )
   let native = encode_pcm(samples, config)
+  let index = build_index(native)
+  assert_eq(index.frames.length(), 1)
+  assert_true(index.frames[0].bytes > OGG_MAX_PAGE_DATA)
   let ogg = ogg_from_flac(native)
   let audio = decode(ogg)
   assert_eq(audio.frames.length(), 1)
-  assert_eq(audio.frames[0].block_size, 2048)
+  assert_eq(audio.frames[0].block_size, 8192)
   assert_eq(audio.frames[0].channels.length(), 8)
-  assert_eq(audio.frames[0].channels[7][2047], 0)
+  assert_eq(audio.frames[0].channels[7][8191], samples[8191 * 8 + 7])
 }
 
 ///|
